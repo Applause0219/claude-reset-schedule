@@ -37,23 +37,26 @@ def test_format_pmset_datetime_matches_pmset_syntax():
     assert format_pmset_datetime(dt) == "08/17/26 09:00:00"
 
 
-def test_schedule_wake_invokes_sudo_pmset_with_formatted_time():
-    captured = {}
+def test_schedule_wake_cancels_any_existing_entry_before_scheduling():
+    calls = []
 
     def fake_runner(cmd, capture_output, text, timeout):
-        captured["cmd"] = cmd
+        calls.append(cmd)
         return subprocess.CompletedProcess(cmd, returncode=0, stdout="", stderr="")
 
     ok, _ = schedule_wake(datetime(2026, 8, 17, 9, 0, 0), runner=fake_runner)
 
     assert ok is True
-    assert captured["cmd"] == [
-        "/usr/bin/sudo", "/usr/bin/pmset", "schedule", "wakeorpoweron", "08/17/26 09:00:00",
+    assert calls == [
+        ["/usr/bin/sudo", "/usr/bin/pmset", "schedule", "cancel", "wakeorpoweron", "08/17/26 09:00:00"],
+        ["/usr/bin/sudo", "/usr/bin/pmset", "schedule", "wakeorpoweron", "08/17/26 09:00:00"],
     ]
 
 
 def test_schedule_wake_reports_failure_on_nonzero_exit():
     def fake_runner(cmd, capture_output, text, timeout):
+        if "cancel" in cmd:
+            return subprocess.CompletedProcess(cmd, returncode=0, stdout="", stderr="")
         return subprocess.CompletedProcess(
             cmd, returncode=1, stdout="", stderr="sudo: a password is required"
         )
@@ -62,3 +65,14 @@ def test_schedule_wake_reports_failure_on_nonzero_exit():
 
     assert ok is False
     assert "password" in message
+
+
+def test_schedule_wake_still_schedules_when_cancel_raises():
+    def fake_runner(cmd, capture_output, text, timeout):
+        if "cancel" in cmd:
+            raise RuntimeError("no such scheduled event")
+        return subprocess.CompletedProcess(cmd, returncode=0, stdout="", stderr="")
+
+    ok, _ = schedule_wake(datetime(2026, 8, 17, 9, 0, 0), runner=fake_runner)
+
+    assert ok is True

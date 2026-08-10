@@ -30,8 +30,11 @@ launchctl unload "$PLIST_DEST" 2>/dev/null || true
 launchctl load "$PLIST_DEST"
 echo "   Loaded $PLIST_DEST"
 
-echo "2) Configuring passwordless sudo for 'pmset schedule wakeorpoweron' (will prompt for your password once)..."
-echo "$(whoami) ALL=(root) NOPASSWD: /usr/bin/pmset schedule wakeorpoweron *" | sudo tee "$SUDOERS_FILE" > /dev/null
+echo "2) Configuring passwordless sudo for 'pmset schedule' wake/cancel (will prompt for your password once)..."
+{
+    echo "$(whoami) ALL=(root) NOPASSWD: /usr/bin/pmset schedule wakeorpoweron *"
+    echo "$(whoami) ALL=(root) NOPASSWD: /usr/bin/pmset schedule cancel wakeorpoweron *"
+} | sudo tee "$SUDOERS_FILE" > /dev/null
 sudo chmod 440 "$SUDOERS_FILE"
 sudo visudo -c -f "$SUDOERS_FILE"
 echo "   Wrote and validated $SUDOERS_FILE"
