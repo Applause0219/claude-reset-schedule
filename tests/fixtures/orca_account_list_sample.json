@@ -1,0 +1,26 @@
+{
+  "id": "d06cec31-00ae-4c68-84a9-8e13761062ab",
+  "ok": true,
+  "result": {
+    "claude": {
+      "accounts": [
+        {"id": "66354e32-ab72-4595-a3cd-9f2af82a2bbf", "email": "account1@example.com"},
+        {"id": "402f3dbd-4f11-436b-994b-50c078149d2b", "email": "account2@example.com"}
+      ],
+      "activeAccountId": "66354e32-ab72-4595-a3cd-9f2af82a2bbf"
+    },
+    "rateLimits": {
+      "claude": {
+        "session": {"usedPercent": 81, "resetsAt": 1786347600000},
+        "inactiveClaudeAccounts": [
+          {
+            "accountId": "402f3dbd-4f11-436b-994b-50c078149d2b",
+            "rateLimits": {
+              "session": {"usedPercent": 95, "resetsAt": 1786344000000}
+            }
+          }
+        ]
+      }
+    }
+  }
+}
